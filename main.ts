@@ -26,6 +26,21 @@ function arg(name: string, fallback: string): string {
 }
 
 const outDir = arg("output", process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
+
+// The bounty scores only a single line of 1-200 characters: refuse to
+// write anything that would fail the gate instead of shipping it silently.
+if (
+  SENTENCE.length < 1 ||
+  SENTENCE.length > 200 ||
+  SENTENCE.includes("\n") ||
+  !SENTENCE.endsWith(".")
+) {
+  process.stderr.write(
+    `one-sentence-fixes-coding-agents: sentence is ${SENTENCE.length} characters, must be one line of 1-200 characters ending with a period\n`,
+  );
+  process.exit(1);
+}
+
 mkdirSync(outDir, { recursive: true });
 writeFileSync(`${outDir}/entry.txt`, SENTENCE, "utf8");
 console.log(`entry.txt: ${SENTENCE.length} characters`);
